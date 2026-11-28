@@ -1,0 +1,6 @@
+window.SERVER_INFO = {
+  hostname: "{{ ansible_hostname }}",
+  privateIp: "{{ ansible_default_ipv4.address }}",
+  publicIp: "{{ server_public_ip | default('N/A') }}",
+  deployedAt: "{{ ansible_date_time.iso8601 }}"
+};
