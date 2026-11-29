@@ -1,0 +1,62 @@
+- name: Install Nagios, plugins and NRPE client
+  ansible.builtin.apt:
+    name:
+      - nagios4
+      - monitoring-plugins
+      - nagios-nrpe-plugin
+      - apache2-utils
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create dashboard password file (Digest format, realm Nagios4)
+  ansible.builtin.copy:
+    dest: /etc/nagios4/htdigest.users
+    content: "{{ nagios_admin_user }}:Nagios4:{{ (nagios_admin_user ~ ':Nagios4:' ~ nagios_admin_password) | hash('md5') }}\n"
+    owner: root
+    group: www-data
+    mode: "0640"
+  notify: Restart apache
+
+- name: Allow access in the page block (AWS security group limits the source IP)
+  ansible.builtin.replace:
+    path: /etc/apache2/conf-available/nagios4-cgi.conf
+    regexp: '^(\s*)#?Require ip\s.*$'
+    replace: '\1Require all granted'
+  notify: Restart apache
+
+- name: Disable open access in the login block
+  ansible.builtin.replace:
+    path: /etc/apache2/conf-available/nagios4-cgi.conf
+    regexp: '(AuthType\s+Digest\n)(\s*)Require all\s+granted'
+    replace: '\1\2#Require all granted'
+  notify: Restart apache
+
+- name: Require a valid dashboard login
+  ansible.builtin.replace:
+    path: /etc/apache2/conf-available/nagios4-cgi.conf
+    regexp: '^(\s*)#Require\s+valid-user\s*$'
+    replace: '\1Require valid-user'
+  notify: Restart apache
+
+- name: Deploy CloudForge host and service definitions
+  ansible.builtin.template:
+    src: cloudforge.cfg.j2
+    dest: /etc/nagios4/conf.d/cloudforge.cfg
+    mode: "0644"
+  notify: Restart nagios
+
+- name: Ensure Nagios and Apache are running and enabled
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - nagios4
+    - apache2
+- name: Disable default localhost sample host
+  ansible.builtin.replace:
+    path: /etc/nagios4/nagios.cfg
+    regexp: '^cfg_file=/etc/nagios4/objects/localhost.cfg'
+    replace: '#cfg_file=/etc/nagios4/objects/localhost.cfg'
+  notify: Restart nagios

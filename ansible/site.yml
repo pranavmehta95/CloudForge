@@ -4,3 +4,9 @@
   roles:
     - webserver
     - nrpe
+
+- name: Configure monitoring server
+  hosts: monitor
+  become: true
+  roles:
+    - nagios
