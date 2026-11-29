@@ -1,0 +1,28 @@
+- name: Install NRPE agent and check plugins
+  ansible.builtin.apt:
+    name:
+      - nagios-nrpe-server
+      - monitoring-plugins-basic
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Allow the monitoring server to query NRPE
+  ansible.builtin.lineinfile:
+    path: /etc/nagios/nrpe.cfg
+    regexp: '^allowed_hosts='
+    line: "allowed_hosts=127.0.0.1,::1,{{ hostvars['monitor01']['private_ip'] }}"
+  notify: Restart nrpe
+
+- name: Define CloudForge NRPE commands
+  ansible.builtin.template:
+    src: cloudforge.cfg.j2
+    dest: /etc/nagios/nrpe.d/cloudforge.cfg
+    mode: "0644"
+  notify: Restart nrpe
+
+- name: Ensure NRPE is running and enabled
+  ansible.builtin.service:
+    name: nagios-nrpe-server
+    state: started
+    enabled: true
