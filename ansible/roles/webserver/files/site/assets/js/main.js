@@ -309,31 +309,11 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* 7. Small toast for Report button + resize handling
+  /* 7. Misc + resize handling
   ------------------------------------------------------------------ */
   function initMisc() {
-    const reportBtn = document.getElementById('reportBtn');
-    if (reportBtn) {
-      reportBtn.addEventListener('click', () => {
-        showToast('Thanks — report noted. (Demo placeholder)');
-      });
-    }
     const githubBtn = document.getElementById('githubBtn');
-    if (githubBtn) githubBtn.setAttribute('aria-label', 'View CloudForge on GitHub (placeholder)');
-  }
-
-  let toastEl = null;
-  function showToast(msg) {
-    if (!toastEl) {
-      toastEl = document.createElement('div');
-      toastEl.className = 'toast';
-      toastEl.setAttribute('role', 'status');
-      document.body.appendChild(toastEl);
-    }
-    toastEl.textContent = msg;
-    toastEl.classList.add('toast--show');
-    clearTimeout(toastEl._t);
-    toastEl._t = setTimeout(() => toastEl.classList.remove('toast--show'), 2600);
+    if (githubBtn) githubBtn.setAttribute('aria-label', 'View CloudForge on GitHub');
   }
 
   /* ------------------------------------------------------------------ */

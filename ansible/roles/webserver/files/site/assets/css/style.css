@@ -781,28 +781,6 @@ h1 {
   font-family: var(--mono);
 }
 
-/* Toast (Report button feedback) */
-.toast {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translate(-50%, 16px);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--text);
-  background: rgba(28, 28, 34, 0.92);
-  border: 1px solid var(--border-strong);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 16px 44px rgba(0,0,0,.55);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .25s, transform .25s;
-  z-index: 200;
-}
-.toast--show { opacity: 1; transform: translate(-50%, 0); }
-
 /* --------------------------------------------------------------------------
    Responsive
    -------------------------------------------------------------------------- */
